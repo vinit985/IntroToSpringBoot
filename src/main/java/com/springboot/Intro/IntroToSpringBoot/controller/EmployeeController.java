@@ -1,33 +1,44 @@
 package com.springboot.Intro.IntroToSpringBoot.controller;
 
 import com.springboot.Intro.IntroToSpringBoot.DTO.EmployeeDTO;
+import com.springboot.Intro.IntroToSpringBoot.Entities.EmployeeEntity;
+import com.springboot.Intro.IntroToSpringBoot.repositories.EmployeeRepository;
+import com.springboot.Intro.IntroToSpringBoot.service.EmployeeService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping(path = "/employees")
 public class EmployeeController {
 
-    //PathVaribale
+    @Autowired
+    private final EmployeeService employeeService;
+
+    public EmployeeController(EmployeeService employeeService) {
+        this.employeeService = employeeService;
+    }
+
+    //PathVariable
     @GetMapping(path = "/{employeeId}")
     private EmployeeDTO getEmployeeById(@PathVariable(name = "employeeId") long id )
     {
-        return new EmployeeDTO(id,"Vinit","vinit@gmail.com", LocalDate.of(2024,12,1),true);
+       return  employeeService.getEmployeeById(id);
     }
 
     //@RequestParam()
     @GetMapping
-    private EmployeeDTO getEmployeeByIdR(@RequestParam(name = "id",required = false) long id )
+    private List<EmployeeDTO> getAllEmployees()
     {
-        return new EmployeeDTO(id,"Vinit","vinit@gmail.com", LocalDate.of(2024,12,1),true);
+        return  employeeService.getAllEmployees();
     }
 
     @PostMapping
-    private EmployeeDTO createEmployeeDTO(@RequestBody EmployeeDTO employeeDTO)
+    private EmployeeDTO createEmployeeDTO(@RequestBody EmployeeEntity employeeEntity)
     {
-        employeeDTO.setEmployeeId(1000L);
-        return employeeDTO;
+       return  employeeService.saveEmployee(employeeEntity);
     }
 
 

@@ -1,0 +1,23 @@
+[33mcommit 5bf1fb75a1f0784f47bae56a13d72e77b5401202[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m)[m
+Author: vinit985 <vinitsingh985@gmail.com>
+Date:   Sun Jul 12 15:34:04 2026 +0530
+
+    Resolving conflict to merge
+
+[33mcommit 931326d28aa701fcb7db83459fcfd30a0e6b00ae[m[33m ([m[1;31morigin/master[m[33m)[m
+Author: vinit985 <vinitsingh985@gmail.com>
+Date:   Sun Jul 12 15:34:04 2026 +0530
+
+    Resolving conflict
+
+[33mcommit f89bd29416994eca719621adcd01a5d9d2af9d6f[m[33m ([m[1;31morigin/detached[m[33m)[m
+Author: vinit985 <vinitsingh985@gmail.com>
+Date:   Sun Jun 28 15:06:36 2026 +0530
+
+    Adding concept for Optional Beans
+
+[33mcommit 0418df7ca4f002749cbd29da4b32b8a3ee8c8564[m
+Author: vinit985 <vinitsingh985@gmail.com>
+Date:   Sun Jun 28 13:45:15 2026 +0530
+
+    Initial commit
