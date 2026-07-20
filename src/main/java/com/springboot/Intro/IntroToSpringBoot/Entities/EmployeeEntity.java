@@ -1,5 +1,6 @@
 package com.springboot.Intro.IntroToSpringBoot.Entities;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,10 +24,12 @@ public class EmployeeEntity {
     @Column(name = "emp_email")
     private String employeeEmail;
     @Column(name = "emp_age")
-    private int employeeAge;
+    private Integer employeeAge;
     @Column(name = "emp_doj")
-    private LocalDate employeeDOJ;
+    @JsonProperty("employeeJoiningDate")
+    private LocalDate employeeJoiningDate;
     @Column(name = "emp_status")
+    @JsonProperty("isActive")
     private boolean isActive;
 
 

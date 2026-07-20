@@ -4,11 +4,19 @@ import com.springboot.Intro.IntroToSpringBoot.DTO.EmployeeDTO;
 import com.springboot.Intro.IntroToSpringBoot.Entities.EmployeeEntity;
 import com.springboot.Intro.IntroToSpringBoot.repositories.EmployeeRepository;
 import com.springboot.Intro.IntroToSpringBoot.service.EmployeeService;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping(path = "/employees")
@@ -17,6 +25,7 @@ public class EmployeeController {
     //PathVaribale
     @Autowired
     private final EmployeeService employeeService;
+    Logger logger = LoggerFactory.getLogger(EmployeeController.class);
 
     public EmployeeController(EmployeeService employeeService) {
         this.employeeService = employeeService;
@@ -24,24 +33,43 @@ public class EmployeeController {
 
     //PathVariable
     @GetMapping(path = "/{employeeId}")
-    private EmployeeDTO getEmployeeById(@PathVariable(name = "employeeId") long id )
+    private ResponseEntity<EmployeeDTO> getEmployeeById(@PathVariable(name = "employeeId") long id )
     {
-       return  employeeService.getEmployeeById(id);
+       EmployeeDTO returnedEmployeeDTO  =  employeeService.getEmployeeById(id);
+       logger.info("Detail of employee DTO returned by service layer {}",returnedEmployeeDTO==null);
+       if(returnedEmployeeDTO==null){ ResponseEntity.notFound().build();}
+       return  new ResponseEntity<>(returnedEmployeeDTO,HttpStatus.OK);
     }
 
     //@RequestParam()
     @GetMapping
-    private List<EmployeeDTO> getAllEmployees()
+    private ResponseEntity<List<EmployeeDTO>> getAllEmployees()
     {
-        return  employeeService.getAllEmployees();
+        return new ResponseEntity<>(employeeService.getAllEmployees(),HttpStatus.OK);
     }
 
     @PostMapping
-    private EmployeeDTO createEmployeeDTO(@RequestBody EmployeeEntity employeeEntity)
+    private ResponseEntity<EmployeeDTO> createEmployeeDTO( @Valid @RequestBody EmployeeDTO employeeDTO)
     {
-       return  employeeService.saveEmployee(employeeEntity);
+       return  new ResponseEntity<>(employeeService.saveEmployee(employeeDTO),HttpStatus.CREATED);
     }
 
+    @PutMapping(path = "/{employeeId}")
+    private ResponseEntity<EmployeeDTO> updateEmployeeByID(@PathVariable("employeeId") Long employeeId,@RequestBody EmployeeDTO employeeDTO)
+    {
+      return  new ResponseEntity<>(employeeService.updateEmployeeById(employeeId,employeeDTO),HttpStatus.OK);
+    }
+    @DeleteMapping(path = "/{employeeId}")
+    private ResponseEntity<HttpStatus> deleteEmployeeId(@PathVariable("employeeId") Long employeeId)
+    {
+
+        return  employeeService.deleteEmployeeById(employeeId) ?ResponseEntity.ok().body(HttpStatus.OK):ResponseEntity.notFound().build();
+    }
+    @PatchMapping(path = "/{employeeId}")
+    public ResponseEntity<EmployeeDTO> updatePartialEmployeeById(@PathVariable("employeeId") Long employeeId, @RequestBody HashMap<String,Object> updates)
+    {
+        return new ResponseEntity<>(employeeService.partialUpdateEmployeeById(employeeId,updates),HttpStatus.OK);
+    }
 
 
 }

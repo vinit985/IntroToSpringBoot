@@ -1,64 +1,46 @@
 package com.springboot.Intro.IntroToSpringBoot.DTO;
 
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDate;
 
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class EmployeeDTO {
 
-    private long employeeId;
+    private Long employeeId;
+    @NotEmpty(message = "This is required field")
+    @Size(min = 3,max = 10,message = "Number of character in name should be between 3 and 10")
     private String employeeName;
+    @Email(message = "Email which you are giving should be in correct format")
     private String employeeEmail;
+    @NotNull(message = "Enter age of employee")
+    @Min(message = "Minimum age for an employee should be 18 not less then allowed", value = 18)
+    @Max(value= 52,message = "Employee age should not be more then 52 to enroll")
+    private Integer employeeAge;
+    @Past(message = "Joining date of an employee cannot be in future or today")
+    // @PastOrPresent
     private LocalDate employeeJoiningDate;
+    @JsonProperty("isActive")
+    @NotNull(message = "isActive is required")
+    @AssertTrue(message = "Employee getting enrolled should be active")
+    //@AssertFalse
     private Boolean isActive;
+    @Future(message = "Contract end date  should be in future")
+    //@FutureOrPresent
+    private LocalDate employeeContractEndDate;
+    @Digits(integer = 6,fraction = 2,message = "Employee salary should be in form XXXXXX.XX")
+    @DecimalMax(value = "999999.98",message = "Maximum salary should be 999999.98")
+    @DecimalMin(value = "100000.01",message = "Maximum salary should be 100000.00")
+    private Double employeeSalary;
 
-    public EmployeeDTO() {
-    }
 
-    public EmployeeDTO(long employeeId, String employeeName, String employeeEmail, LocalDate employeeJoiningDate, Boolean isActive) {
-        this.employeeId = employeeId;
-        this.employeeName = employeeName;
-        this.employeeEmail = employeeEmail;
-        this.employeeJoiningDate = employeeJoiningDate;
-        this.isActive = isActive;
-    }
-
-    public long getEmployeeId() {
-        return employeeId;
-    }
-
-    public void setEmployeeId(long employeeId) {
-        this.employeeId = employeeId;
-    }
-
-    public String getEmployeeName() {
-        return employeeName;
-    }
-
-    public void setEmployeeName(String employeeName) {
-        this.employeeName = employeeName;
-    }
-
-    public String getEmployeeEmail() {
-        return employeeEmail;
-    }
-
-    public void setEmployeeEmail(String employeeEmail) {
-        this.employeeEmail = employeeEmail;
-    }
-
-    public LocalDate getEmployeeJoiningDate() {
-        return employeeJoiningDate;
-    }
-
-    public void setEmployeeJoiningDate(LocalDate employeeJoiningDate) {
-        this.employeeJoiningDate = employeeJoiningDate;
-    }
-
-    public Boolean getActive() {
-        return isActive;
-    }
-
-    public void setActive(Boolean active) {
-        isActive = active;
-    }
 }
