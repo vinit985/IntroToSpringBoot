@@ -2,6 +2,7 @@ package com.springboot.Intro.IntroToSpringBoot.DTO;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.springboot.Intro.IntroToSpringBoot.annotation.EmployeeRole;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,8 +18,9 @@ import java.time.LocalDate;
 public class EmployeeDTO {
 
     private Long employeeId;
-    @NotEmpty(message = "This is required field")
+  //  @NotEmpty(message = "This is required field")
     @Size(min = 3,max = 10,message = "Number of character in name should be between 3 and 10")
+    @NotBlank(message = "This is required field")
     private String employeeName;
     @Email(message = "Email which you are giving should be in correct format")
     private String employeeEmail;
@@ -33,14 +35,17 @@ public class EmployeeDTO {
     @NotNull(message = "isActive is required")
     @AssertTrue(message = "Employee getting enrolled should be active")
     //@AssertFalse
-    private Boolean isActive;
+    private Boolean Active;
     @Future(message = "Contract end date  should be in future")
     //@FutureOrPresent
     private LocalDate employeeContractEndDate;
     @Digits(integer = 6,fraction = 2,message = "Employee salary should be in form XXXXXX.XX")
     @DecimalMax(value = "999999.98",message = "Maximum salary should be 999999.98")
-    @DecimalMin(value = "100000.01",message = "Maximum salary should be 100000.00")
+    @DecimalMin(value = "10000.00",message = "Maximum salary should be 100000.00")
     private Double employeeSalary;
+    @NotBlank(message = "Employee role cannot be null")
+   @EmployeeRole
+    private String employeeRole;
 
 
 

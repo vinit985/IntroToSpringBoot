@@ -30,7 +30,12 @@ public class EmployeeEntity {
     private LocalDate employeeJoiningDate;
     @Column(name = "emp_status")
     @JsonProperty("isActive")
-    private boolean isActive;
-
+    private boolean Active;
+    @JsonProperty("employeeContractEndDate")
+    private LocalDate employeeContractEndDate;
+    @JsonProperty("employeeSalary")
+    private Double employeeSalary;
+    @JsonProperty("employeeRole")
+    private String employeeRole;
 
 }
