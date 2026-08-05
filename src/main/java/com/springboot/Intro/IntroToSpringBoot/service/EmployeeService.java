@@ -1,5 +1,6 @@
 package com.springboot.Intro.IntroToSpringBoot.service;
 
+import com.springboot.Intro.IntroToSpringBoot.CustomException.ResourceNotFoundException;
 import com.springboot.Intro.IntroToSpringBoot.DTO.EmployeeDTO;
 import com.springboot.Intro.IntroToSpringBoot.Entities.EmployeeEntity;
 import com.springboot.Intro.IntroToSpringBoot.repositories.EmployeeRepository;
@@ -14,6 +15,7 @@ import org.springframework.util.ReflectionUtils;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import java.lang.reflect.Field;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
@@ -33,10 +35,12 @@ public class EmployeeService {
     }
     public EmployeeDTO getEmployeeById(Long id) {
 
-        EmployeeEntity employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+    /*    EmployeeEntity employeeEntity = employeeRepository.findById(id).orElse(null);
+        if(employeeEntity ==null) return null;*/
+        EmployeeEntity employeeEntity = employeeRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Employee doesn't exist with id:"+id));
+        return modelMapper.map(employeeEntity,EmployeeDTO.class);
 
-        return modelMapper.map(employee, EmployeeDTO.class);
+
     }
     public List<EmployeeDTO> getAllEmployees()
     {
@@ -50,32 +54,52 @@ public class EmployeeService {
     }
     public EmployeeDTO updateEmployeeById(Long id ,EmployeeDTO employeeDTO)
     {
-        EmployeeEntity employeeEntityToSave =modelMapper.map(employeeDTO,EmployeeEntity.class);
-        EmployeeEntity entityWithId = employeeRepository.save(employeeEntityToSave);
-        return modelMapper.map(entityWithId,EmployeeDTO.class);
+       EmployeeEntity employeeEntity = employeeRepository.findById(id).orElse(null);
+       if(employeeEntity == null) throw new ResourceNotFoundException("Employee not found with id:"+id);
+       EmployeeEntity employeeEntity1 =   EmployeeEntity.builder()
+               .employeeName(employeeDTO.getEmployeeName())
+               .employeeEmail(employeeDTO.getEmployeeEmail())
+               .employeeAge(employeeDTO.getEmployeeAge())
+               .employeeSalary(employeeDTO.getEmployeeSalary())
+               .employeeRole(employeeDTO.getEmployeeRole())
+               .employeeJoiningDate(employeeDTO.getEmployeeJoiningDate())
+               .employeeContractEndDate(employeeDTO.getEmployeeContractEndDate())
+               .Active(employeeDTO.getActive())
+               .build();
+        EmployeeEntity employeeEntity2 = employeeRepository.save(employeeEntity1);
+
+        return modelMapper.map(employeeEntity2,EmployeeDTO.class);
     }
     public boolean deleteEmployeeById(Long id)
     {
-        boolean exists = isExistsById(id);
-        if(!exists) {return false;}
-         employeeRepository.deleteById(id);
-        return true;
+         isExistsById(id);
+             employeeRepository.deleteById(id);
+             return true;
+
 
     }
-    public boolean isExistsById(Long id)
+    public void isExistsById(Long id)
     {
-       return  employeeRepository.existsById(id);
+       boolean isExist = employeeRepository.existsById(id);
+       if(!isExist) throw new ResourceNotFoundException("Employee not found with give id "+id);
     }
     public EmployeeDTO partialUpdateEmployeeById(Long id, HashMap<String,Object> updates)
     {
-        boolean isExits = isExistsById(id);
-        if(!isExits){ logger.info("There is no employee with given id"); return null;}
+       isExistsById(id);
         EmployeeEntity employeeEntity = employeeRepository.findById(id).get();
-        updates.forEach((field,value) -> {
-            Field fieldToUpdate = ReflectionUtils.findField(EmployeeEntity.class,field);
-            fieldToUpdate.setAccessible(true);
-            ReflectionUtils.setField(fieldToUpdate,employeeEntity,value);
-            logger.info("Updating field inside employee entity {}",value);
+        updates.forEach((key, value) -> {
+
+            Field field = ReflectionUtils.findField(EmployeeEntity.class, key);
+
+            if (field != null) {
+                field.setAccessible(true);
+
+                if (field.getType().equals(LocalDate.class) && value instanceof String) {
+                    value = LocalDate.parse((String) value);
+                }
+
+                ReflectionUtils.setField(field, employeeEntity, value);
+            }
         });
         return modelMapper.map(employeeRepository.save(employeeEntity),EmployeeDTO.class);
     }

@@ -1,4 +1,4 @@
-package com.springboot.Intro.IntroToSpringBoot.annotation;
+package com.springboot.Intro.IntroToSpringBoot.customAnnotation;
 
 
 import com.springboot.Intro.IntroToSpringBoot.annotationValidator.EmployeeRoleValidator;

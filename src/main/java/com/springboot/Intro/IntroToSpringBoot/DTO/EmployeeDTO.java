@@ -2,12 +2,9 @@ package com.springboot.Intro.IntroToSpringBoot.DTO;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.springboot.Intro.IntroToSpringBoot.annotation.EmployeeRole;
+import com.springboot.Intro.IntroToSpringBoot.customAnnotation.EmployeeRole;
 import jakarta.validation.constraints.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDate;
 
@@ -15,6 +12,7 @@ import java.time.LocalDate;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class EmployeeDTO {
 
     private Long employeeId;

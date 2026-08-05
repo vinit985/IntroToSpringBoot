@@ -1,5 +1,6 @@
 package com.springboot.Intro.IntroToSpringBoot.controller;
 
+import com.springboot.Intro.IntroToSpringBoot.CustomException.ResourceNotFoundException;
 import com.springboot.Intro.IntroToSpringBoot.DTO.EmployeeDTO;
 import com.springboot.Intro.IntroToSpringBoot.Entities.EmployeeEntity;
 import com.springboot.Intro.IntroToSpringBoot.repositories.EmployeeRepository;
@@ -32,14 +33,20 @@ public class EmployeeController {
     }
 
     //PathVariable
-    @GetMapping(path = "/{employeeId}")
-    private ResponseEntity<EmployeeDTO> getEmployeeById(@PathVariable(name = "employeeId") long id )
-    {
-       EmployeeDTO returnedEmployeeDTO  =  employeeService.getEmployeeById(id);
-       logger.info("Detail of employee DTO returned by service layer {}",returnedEmployeeDTO==null);
-       if(returnedEmployeeDTO==null){ ResponseEntity.notFound().build();}
-       return  new ResponseEntity<>(returnedEmployeeDTO,HttpStatus.OK);
+    @GetMapping("/{employeeId}")
+    public ResponseEntity<EmployeeDTO> getEmployeeById(
+            @PathVariable(name = "employeeId") long id) {
+
+        EmployeeDTO employeeDTO =employeeService.getEmployeeById(id);
+        return new ResponseEntity<>(employeeDTO,HttpStatus.OK);
     }
+/*
+    @ExceptionHandler(ResourceNotFoundException.class)
+    private ResponseEntity<String> ResourceNotFoundException(ResourceNotFoundException resourceNotFoundException)
+    {
+        return new ResponseEntity<>(resourceNotFoundException.getMessage(),HttpStatus.NOT_FOUND);
+    }*/
+
 
     //@RequestParam()
     @GetMapping
