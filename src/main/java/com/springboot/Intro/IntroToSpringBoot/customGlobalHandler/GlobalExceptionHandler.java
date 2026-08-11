@@ -1,7 +1,8 @@
-package com.springboot.Intro.IntroToSpringBoot.customGlobalExceptionHandler;
+package com.springboot.Intro.IntroToSpringBoot.customGlobalHandler;
 
 import com.springboot.Intro.IntroToSpringBoot.CustomException.ResourceNotFoundException;
 import com.springboot.Intro.IntroToSpringBoot.customResponse.APIError;
+import com.springboot.Intro.IntroToSpringBoot.customResponse.APIResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -10,21 +11,24 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.List;
 
+
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    private ResponseEntity<APIError> ResourceNotFoundException(ResourceNotFoundException resourceNotFoundException)
+    private ResponseEntity<APIResponse> ResourceNotFoundException(ResourceNotFoundException resourceNotFoundException)
     {
         APIError apiError = APIError.builder()
                 .httpStatus(HttpStatus.NOT_FOUND)
                 .message(resourceNotFoundException.getMessage())
                 .build();
-        return new ResponseEntity<>(apiError, HttpStatus.NOT_FOUND);
+
+        return createResponse(apiError);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    private ResponseEntity<APIError> customException(MethodArgumentNotValidException exception)
+    private ResponseEntity<APIResponse> customException(MethodArgumentNotValidException exception)
     {
 
       List<String> errors =  exception.getBindingResult().getAllErrors().stream().map(error->error.getDefaultMessage()).toList();
@@ -33,7 +37,13 @@ public class GlobalExceptionHandler {
                 .message("Incorrect input provided to create employee")
                 .subErrors(errors)
                 .build();
-        return new ResponseEntity<>(apiError, HttpStatus.BAD_REQUEST);
+
+        return createResponse(apiError);
+    }
+    public ResponseEntity<APIResponse> createResponse(APIError apiError)
+    {
+        APIResponse apiResponse = APIResponse.builder().apiError(apiError).data(null).build();
+        return  new ResponseEntity<>(apiResponse,apiResponse.getApiError().getHttpStatus());
     }
 
 
